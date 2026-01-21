@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ESL数量词对决游戏 - 每回合每人一题</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a237e 0%, #4a148c 100%);
+            color: white;
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .container {
+            width: 95%;
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+        
+        header {
+            text-align: center;
+            padding: 20px;
+            background-color: rgba(0, 0, 0, 0.3);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            color: #ffeb3b;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+        }
+        
+        h2 {
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+            color: #bbdefb;
+        }
+        
+        .game-area {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 25px;
+        }
+        
+        .panel {
+            flex: 1;
+            min-width: 300px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+        }
+        
+        .students-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .lottery-section {
+            text-align: center;
+        }
+        
+        .lottery-btn {
+            background: linear-gradient(to right, #ff5722, #ff9800);
+            color: white;
+            border: none;
+            padding: 20px 40px;
+            font-size: 1.8rem;
+            border-radius: 50px;
+            cursor: pointer;
+            margin: 20px 0;
+            transition: all 0.3s;
+            box-shadow: 0 8px 20px rgba(255, 87, 34, 0.4);
+            font-weight: bold;
+            letter-spacing: 2px;
+        }
+        
+        .lottery-btn:hover, .lottery-btn:active {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 25px rgba(255, 87, 34, 0.6);
+        }
+        
+        .lottery-btn:disabled {
+            background: linear-gradient(to right, #757575, #9e9e9e);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .students-display {
+            display: flex;
+            justify-content: space-around;
+            gap: 20px;
+        }
+        
+        .student-card {
+            background: linear-gradient(135deg, #2196f3, #0d47a1);
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            flex: 1;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+            min-height: 180px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            transition: transform 0.3s;
+        }
+        
+        .student-card.winner {
+            background: linear-gradient(135deg, #4caf50, #1b5e20);
+            animation: pulse 1.5s infinite;
+        }
+        
+        .student-card.active {
+            border: 4px solid #ffeb3b;
+            box-shadow: 0 0 20px rgba(255, 235, 59, 0.7);
+        }
+        
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(76, 175, 80, 0.7); }
+            70% { box-shadow: 0 0 0 15px rgba(76, 175, 80, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(76, 175, 80, 0); }
+        }
+        
+        .student-number {
+            font-size: 4rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #ffeb3b;
+        }
+        
+        .student-name {
+            font-size: 1.8rem;
+            font-weight: bold;
+        }
+        
+        .used-students {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px dashed rgba(255, 255, 255, 0.2);
+        }
+        
+        .used-students h3 {
+            margin-bottom: 10px;
+            color: #bbdefb;
+        }
+        
+        .used-students-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .used-student {
+            background-color: rgba(255, 255, 255, 0.2);
+            padding: 8px 15px;
+            border-radius: 50px;
+            font-weight: bold;
+        }
+        
+        .question-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .question-container {
+            background-color: rgba(0, 0, 0, 0.2);
+            border-radius: 15px;
+            padding: 25px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        
+        .question {
+            font-size: 2.2rem;
+            margin-bottom: 25px;
+            line-height: 1.4;
+            text-align: center;
+        }
+        
+        .options {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+        
+        .option {
+            background-color: rgba(255, 255, 255, 0.15);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            padding: 20px;
+            font-size: 1.5rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .option:hover, .option:active {
+            background-color: rgba(33, 150, 243, 0.5);
+            transform: translateY(-3px);
+        }
+        
+        .option.correct {
+            background-color: rgba(76, 175, 80, 0.7);
+            border-color: #4caf50;
+        }
+        
+        .option.incorrect {
+            background-color: rgba(244, 67, 54, 0.7);
+            border-color: #f44336;
+        }
+        
+        .score-board {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 20px;
+        }
+        
+        .score {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #ffeb3b;
+        }
+        
+        .round-info {
+            text-align: center;
+            font-size: 1.5rem;
+            margin-top: 10px;
+            color: #bbdefb;
+            background-color: rgba(0, 0, 0, 0.2);
+            padding: 10px;
+            border-radius: 10px;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .control-btn {
+            background-color: rgba(255, 255, 255, 0.15);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-size: 1.3rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .control-btn:hover, .control-btn:active {
+            background-color: rgba(33, 150, 243, 0.5);
+            transform: translateY(-3px);
+        }
+        
+        .reset-btn {
+            background-color: rgba(244, 67, 54, 0.7);
+        }
+        
+        .reset-btn:hover, .reset-btn:active {
+            background-color: rgba(244, 67, 54, 0.9);
+        }
+        
+        .instructions {
+            background-color: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+            font-size: 1.2rem;
+            line-height: 1.6;
+        }
+        
+        .instructions h3 {
+            color: #bbdefb;
+            margin-bottom: 10px;
+        }
+        
+        .instructions ul {
+            padding-left: 20px;
+        }
+        
+        .instructions li {
+            margin-bottom: 8px;
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 20px;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 1rem;
+        }
+        
+        @media (max-width: 768px) {
+            .game-area {
+                flex-direction: column;
+            }
+            
+            .options {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .question {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-trophy"></i> ESL数量词对决游戏</h1>
+            <h2>每回合每人一题 - 练习数量词用法</h2>
+        </header>
+        
+        <div class="game-area">
+            <div class="panel students-panel">
+                <div class="lottery-section">
+                    <h2>学生抽签器 (1-26号)</h2>
+                    <button id="lotteryBtn" class="lottery-btn">
+                        <i class="fas fa-random"></i> 抽取两名学生
+                    </button>
+                    
+                    <div class="students-display">
+                        <div class="student-card" id="student1">
+                            <div class="student-number">?</div>
+                            <div class="student-name">等待抽取</div>
+                        </div>
+                        <div class="student-card" id="student2">
+                            <div class="student-number">?</div>
+                            <div class="student-name">等待抽取</div>
+                        </div>
+                    </div>
+                    
+                    <div class="round-info" id="roundInfo">
+                        每回合每人回答一题
+                    </div>
+                </div>
+                
+                <div class="used-students">
+                    <h3>已抽取学生:</h3>
+                    <div class="used-students-list" id="usedStudentsList">
+                        <div class="used-student">暂无</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="panel question-panel">
+                <div class="question-container">
+                    <div class="question" id="questionText">请先抽取两名学生开始游戏</div>
+                    
+                    <div class="options" id="optionsContainer">
+                        <div class="option">等待开始...</div>
+                        <div class="option">等待开始...</div>
+                        <div class="option">等待开始...</div>
+                        <div class="option">等待开始...</div>
+                    </div>
+                    
+                    <div class="score-board">
+                        <div class="score">学生 <span id="currentStudent1">?</span>: <span id="score1">0</span> 分</div>
+                        <div class="score">学生 <span id="currentStudent2">?</span>: <span id="score2">0</span> 分</div>
+                    </div>
+                </div>
+                
+                <div class="controls">
+                    <button id="nextBtn" class="control-btn" disabled>
+                        <i class="fas fa-forward"></i> 下一题
+                    </button>
+                    <button id="nextRoundBtn" class="control-btn" disabled>
+                        <i class="fas fa-play-circle"></i> 下一回合
+                    </button>
+                    <button id="resetBtn" class="control-btn reset-btn">
+                        <i class="fas fa-redo"></i> 重置游戏
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="instructions">
+            <h3><i class="fas fa-info-circle"></i> 游戏说明</h3>
+            <ul>
+                <li><strong>每回合每人只回答一题</strong> - 两名学生各回答一题后回合结束</li>
+                <li>点击"抽取两名学生"按钮随机选择两名学生进行对决</li>
+                <li>被选中的学生将回答关于数量词用法的选择题</li>
+                <li>学生轮流回答问题，每人每回合回答一题，答对得1分</li>
+                <li>点击"下一题"继续当前回合，点击"下一回合"开始新回合（使用新题目）</li>
+                <li>所有学生都参与过后，游戏自动重置</li>
+                <li>数量词包括: some, any, no, none, much, many, a lot of, lots of, plenty of, most, most of, a few, few, a little, little, all, all of, both, both of, each, each of, every, too many, too much, enough, not enough, either, neither, either...or, neither...nor</li>
+                <li>搭配名词示例: cups, bags, bottles等</li>
+            </ul>
+        </div>
+        
+        <div class="footer">
+            <p>ESL B1 数量词课堂游戏 | 每回合每人一题 | 适合投影仪和触屏使用</p>
+        </div>
+    </div>
+
+    <script>
+        // 游戏数据
+        const students = Array.from({length: 26}, (_, i) => i + 1);
+        let usedStudents = [];
+        let currentStudents = [];
+        let currentQuestionIndex = 0;
+        let scores = {};
+        let currentPlayerIndex = 0;
+        let gameActive = false;
+        let roundActive = false;
+        let roundNumber = 1;
+        let usedQuestions = new Set(); // 跟踪已使用的问题
+        
+        // 问题库 - 数量词练习 (扩展题库)
+        const questions = [
+            {
+                question: "There are ____ apples in the basket.",
+                options: ["a few", "a little", "much", "none"],
+                correct: 0,
+                explanation: "可数名词复数用'a few'"
+            },
+            {
+                question: "I don't have ____ milk left.",
+                options: ["many", "much", "a few", "few"],
+                correct: 1,
+                explanation: "不可数名词用'much'"
+            },
+            {
+                question: "She has ____ friends in London.",
+                options: ["a lot of", "a little", "much", "little"],
+                correct: 0,
+                explanation: "可数名词复数用'a lot of'"
+            },
+            {
+                question: "There is ____ water in the bottle.",
+                options: ["a few", "many", "a little", "few"],
+                correct: 2,
+                explanation: "不可数名词用'a little'"
+            },
+            {
+                question: "____ students passed the exam.",
+                options: ["Most of", "Much", "A little", "Little"],
+                correct: 0,
+                explanation: "'Most of'表示'大多数'"
+            },
+            {
+                question: "I have ____ cups, but not enough for everyone.",
+                options: ["a few", "a little", "much", "none"],
+                correct: 0,
+                explanation: "可数名词复数用'a few'"
+            },
+            {
+                question: "There is ____ sugar in the jar.",
+                options: ["a few", "many", "a little", "few"],
+                correct: 2,
+                explanation: "不可数名词用'a little'"
+            },
+            {
+                question: "We need ____ bags for shopping.",
+                options: ["a lot of", "a little", "much", "little"],
+                correct: 0,
+                explanation: "可数名词复数用'a lot of'"
+            },
+            {
+                question: "There are ____ bottles on the shelf.",
+                options: ["some", "a little", "much", "none"],
+                correct: 0,
+                explanation: "可数名词复数用'some'"
+            },
+            {
+                question: "He has ____ money to buy a car.",
+                options: ["enough", "a few", "many", "few"],
+                correct: 0,
+                explanation: "'enough'表示足够的"
+            },
+            {
+                question: "____ the students were late for class.",
+                options: ["Both of", "A little", "Much", "Little"],
+                correct: 0,
+                explanation: "'Both of'表示两者都"
+            },
+            {
+                question: "There are ____ people in the park today.",
+                options: ["too many", "too much", "a little", "little"],
+                correct: 0,
+                explanation: "可数名词复数用'too many'表示太多"
+            },
+            {
+                question: "She put ____ salt in the soup.",
+                options: ["too many", "too much", "a few", "few"],
+                correct: 1,
+                explanation: "不可数名词用'too much'表示太多"
+            },
+            {
+                question: "____ student must complete the assignment.",
+                options: ["Each", "A little", "Much", "Little"],
+                correct: 0,
+                explanation: "'Each'表示每一个"
+            },
+            {
+                question: "There are ____ cookies left in the jar.",
+                options: ["no", "a little", "much", "little"],
+                correct: 0,
+                explanation: "'no'表示没有"
+            },
+            {
+                question: "I have ____ time to finish this project.",
+                options: ["plenty of", "few", "little", "none"],
+                correct: 0,
+                explanation: "'plenty of'表示大量的"
+            },
+            {
+                question: "____ the children enjoyed the party.",
+                options: ["All of", "A few", "Much", "Little"],
+                correct: 0,
+                explanation: "'All of'表示全部"
+            },
+            {
+                question: "There is ____ coffee in the cup.",
+                options: ["a little", "a few", "many", "few"],
+                correct: 0,
+                explanation: "不可数名词用'a little'"
+            },
+            {
+                question: "We have ____ oranges for the recipe.",
+                options: ["enough", "a little", "much", "little"],
+                correct: 0,
+                explanation: "'enough'表示足够的"
+            },
+            {
+                question: "____ the books are interesting.",
+                options: ["Most of", "A little", "Much", "Little"],
+                correct: 0,
+                explanation: "'Most of'表示大多数"
+            },
+            {
+                question: "There are ____ students in the classroom.",
+                options: ["several", "a little", "much", "little"],
+                correct: 0,
+                explanation: "可数名词复数用'several'"
+            },
+            {
+                question: "I have ____ patience for this situation.",
+                options: ["no", "a few", "many", "few"],
+                correct: 0,
+                explanation: "'no'表示没有"
+            },
+            {
+                question: "____ option is acceptable.",
+                options: ["Either", "A little", "Much", "Little"],
+                correct: 0,
+                explanation: "'Either'表示两者中任一"
+            },
+            {
+                question: "____ student has their own laptop.",
+                options: ["Every", "A little", "Much", "Little"],
+                correct: 0,
+                explanation: "'Every'表示每一个"
+            },
+            {
+                question: "There is ____ bread on the table.",
+                options: ["some", "a few", "many", "few"],
+                correct: 0,
+                explanation: "不可数名词用'some'"
+            },
+            {
+                question: "____ of the answers is correct.",
+                options: ["Neither", "A little", "Much", "Little"],
+                correct: 0,
+                explanation: "'Neither'表示两者都不"
+            },
+            {
+                question: "We have ____ homework today.",
+                options: ["a lot of", "a few", "much", "few"],
+                correct: 0,
+                explanation: "不可数名词用'a lot of'"
+            },
+            {
+                question: "There are ____ chairs in the room.",
+                options: ["several", "a little", "much", "little"],
+                correct: 0,
+                explanation: "可数名词复数用'several'"
+            },
+            {
+                question: "I have ____ interest in sports.",
+                options: ["no", "a few", "many", "few"],
+                correct: 0,
+                explanation: "'no'表示没有"
+            },
+            {
+                question: "____ the teams played well.",
+                options: ["Both", "A little", "Much", "Little"],
+                correct: 0,
+                explanation: "'Both'表示两者都"
+            }
+        ];
+        
+        // DOM元素
+        const lotteryBtn = document.getElementById('lotteryBtn');
+        const student1Card = document.getElementById('student1');
+        const student2Card = document.getElementById('student2');
+        const usedStudentsList = document.getElementById('usedStudentsList');
+        const questionText = document.getElementById('questionText');
+        const optionsContainer = document.getElementById('optionsContainer');
+        const nextBtn = document.getElementById('nextBtn');
+        const nextRoundBtn = document.getElementById('nextRoundBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const score1El = document.getElementById('score1');
+        const score2El = document.getElementById('score2');
+        const currentStudent1El = document.getElementById('currentStudent1');
+        const currentStudent2El = document.getElementById('currentStudent2');
+        const roundInfo = document.getElementById('roundInfo');
+        
+        // 初始化分数显示
+        function initializeScores() {
+            scores = {};
+            score1El.textContent = '0';
+            score2El.textContent = '0';
+            currentStudent1El.textContent = '?';
+            currentStudent2El.textContent = '?';
+        }
+        
+        // 随机抽取两名学生
+        function pickTwoStudents() {
+            if (usedStudents.length >= 26) {
+                alert("所有学生都已参与！游戏将重置。");
+                resetGame();
+                return;
+            }
+            
+            // 获取可用学生
+            const availableStudents = students.filter(num => !usedStudents.includes(num));
+            
+            // 随机选择两名
+            const shuffled = [...availableStudents].sort(() => 0.5 - Math.random());
+            currentStudents = shuffled.slice(0, 2);
+            
+            // 添加到已使用列表
+            currentStudents.forEach(student => {
+                if (!usedStudents.includes(student)) {
+                    usedStudents.push(student);
+                }
+            });
+            
+            // 更新显示
+            updateStudentsDisplay();
+            updateUsedStudentsList();
+            
+            // 初始化分数（如果这些学生还没有分数）
+            currentStudents.forEach(student => {
+                if (scores[student] === undefined) {
+                    scores[student] = 0;
+                }
+            });
+            
+            // 开始新回合
+            startNewRound();
+        }
+        
+        // 更新学生显示
+        function updateStudentsDisplay() {
+            student1Card.innerHTML = `
+                <div class="student-number">${currentStudents[0]}</div>
+                <div class="student-name">学生 ${currentStudents[0]}</div>
+            `;
+            
+            student2Card.innerHTML = `
+                <div class="student-number">${currentStudents[1]}</div>
+                <div class="student-name">学生 ${currentStudents[1]}</div>
+            `;
+            
+            // 更新当前学生显示
+            currentStudent1El.textContent = currentStudents[0];
+            currentStudent2El.textContent = currentStudents[1];
+            
+            // 重置卡片样式
+            student1Card.classList.remove('winner', 'active');
+            student2Card.classList.remove('winner', 'active');
+            
+            // 更新分数显示
+            updateScoreDisplay();
+        }
+        
+        // 更新已使用学生列表
+        function updateUsedStudentsList() {
+            usedStudentsList.innerHTML = '';
+            
+            if (usedStudents.length === 0) {
+                usedStudentsList.innerHTML = '<div class="used-student">暂无</div>';
+                return;
+            }
+            
+            usedStudents.forEach(student => {
+                const studentEl = document.createElement('div');
+                studentEl.className = 'used-student';
+                studentEl.textContent = student;
+                usedStudentsList.appendChild(studentEl);
+            });
+        }
+        
+        // 开始新回合
+        function startNewRound() {
+            roundActive = true;
+            gameActive = true;
+            currentPlayerIndex = 0;
+            
+            // 更新回合信息
+            roundInfo.textContent = `回合 ${roundNumber} - 学生 ${currentStudents[currentPlayerIndex]} 准备答题`;
+            
+            // 禁用抽签按钮
+            lotteryBtn.disabled = true;
+            
+            // 启用下一题按钮，禁用下一回合按钮
+            nextBtn.disabled = false;
+            nextRoundBtn.disabled = true;
+            
+            // 显示第一题（为当前玩家）
+            showQuestionForCurrentPlayer();
+            
+            // 高亮当前回答的学生
+            highlightCurrentPlayer();
+        }
+        
+        // 为当前玩家显示问题
+        function showQuestionForCurrentPlayer() {
+            // 获取一个未使用过的问题
+            const availableQuestions = questions.filter((_, index) => !usedQuestions.has(index));
+            
+            if (availableQuestions.length === 0) {
+                // 如果所有问题都用完了，重置已使用问题
+                usedQuestions.clear();
+                return showQuestionForCurrentPlayer();
+            }
+            
+            // 随机选择一个未使用的问题
+            const randomIndex = Math.floor(Math.random() * availableQuestions.length);
+            const question = availableQuestions[randomIndex];
+            const questionIndex = questions.indexOf(question);
+            
+            // 标记为已使用
+            usedQuestions.add(questionIndex);
+            
+            // 显示问题
+            questionText.textContent = `学生 ${currentStudents[currentPlayerIndex]} 回答问题: ${question.question}`;
+            
+            optionsContainer.innerHTML = '';
+            question.options.forEach((option, index) => {
+                const optionEl = document.createElement('div');
+                optionEl.className = 'option';
+                optionEl.textContent = option;
+                optionEl.dataset.index = index;
+                optionEl.dataset.questionIndex = questionIndex;
+                
+                optionEl.addEventListener('click', () => selectOption(optionEl, index, questionIndex));
+                optionsContainer.appendChild(optionEl);
+            });
+            
+            // 重置选项样式
+            document.querySelectorAll('.option').forEach(opt => {
+                opt.classList.remove('correct', 'incorrect');
+            });
+        }
+        
+        // 选择答案
+        function selectOption(optionEl, selectedIndex, questionIndex) {
+            if (!gameActive || !roundActive) return;
+            
+            const question = questions[questionIndex];
+            const options = document.querySelectorAll('.option');
+            
+            // 禁用所有选项
+            options.forEach(opt => {
+                opt.style.pointerEvents = 'none';
+            });
+            
+            // 标记正确答案和错误答案
+            options[question.correct].classList.add('correct');
+            
+            if (selectedIndex !== question.correct) {
+                optionEl.classList.add('incorrect');
+            }
+            
+            // 更新分数
+            if (selectedIndex === question.correct) {
+                scores[currentStudents[currentPlayerIndex]]++;
+                updateScoreDisplay();
+                
+                // 显示正确动画
+                const currentStudentCard = currentPlayerIndex === 0 ? student1Card : student2Card;
+                currentStudentCard.classList.add('winner');
+                
+                // 播放正确声音（模拟）
+                playSound('correct');
+            } else {
+                // 播放错误声音（模拟）
+                playSound('incorrect');
+            }
+            
+            // 显示解释
+            setTimeout(() => {
+                questionText.textContent = `答案: ${question.options[question.correct]} - ${question.explanation}`;
+            }, 1000);
+            
+            // 如果这是当前回合的最后一位玩家，启用下一回合按钮
+            if (currentPlayerIndex === 1) {
+                roundActive = false;
+                nextBtn.disabled = true;
+                nextRoundBtn.disabled = false;
+                roundInfo.textContent = `回合 ${roundNumber} 结束 - 点击"下一回合"继续`;
+            } else {
+                // 否则启用下一题按钮
+                nextBtn.disabled = false;
+            }
+        }
+        
+        // 播放音效（模拟）
+        function playSound(type) {
+            // 在实际应用中，这里可以播放音频文件
+            console.log(`播放${type}音效`);
+        }
+        
+        // 更新分数显示
+        function updateScoreDisplay() {
+            score1El.textContent = scores[currentStudents[0]] || 0;
+            score2El.textContent = scores[currentStudents[1]] || 0;
+        }
+        
+        // 高亮当前玩家
+        function highlightCurrentPlayer() {
+            // 移除所有高亮
+            student1Card.classList.remove('active');
+            student2Card.classList.remove('active');
+            
+            // 高亮当前玩家
+            if (currentPlayerIndex === 0) {
+                student1Card.classList.add('active');
+            } else {
+                student2Card.classList.add('active');
+            }
+        }
+        
+        // 下一题（同一回合内切换玩家）
+        function nextQuestion() {
+            if (!gameActive || !roundActive) return;
+            
+            // 切换到下一个玩家
+            currentPlayerIndex = (currentPlayerIndex + 1) % 2;
+            
+            // 更新回合信息
+            roundInfo.textContent = `回合 ${roundNumber} - 学生 ${currentStudents[currentPlayerIndex]} 准备答题`;
+            
+            // 显示下一题
+            showQuestionForCurrentPlayer();
+            highlightCurrentPlayer();
+            
+            // 禁用下一题按钮直到选择了答案
+            nextBtn.disabled = true;
+            
+            // 启用选项
+            document.querySelectorAll('.option').forEach(opt => {
+                opt.style.pointerEvents = 'auto';
+            });
+        }
+        
+        // 下一回合
+        function nextRound() {
+            if (!gameActive) return;
+            
+            // 增加回合数
+            roundNumber++;
+            
+            // 开始新回合
+            startNewRound();
+        }
+        
+        // 结束游戏
+        function endGame() {
+            gameActive = false;
+            roundActive = false;
+            
+            // 显示结果
+            const student1Score = scores[currentStudents[0]] || 0;
+            const student2Score = scores[currentStudents[1]] || 0;
+            
+            let winnerText = "";
+            if (student1Score > student2Score) {
+                winnerText = `学生 ${currentStudents[0]} 获胜！`;
+                student1Card.classList.add('winner');
+                student2Card.classList.remove('winner');
+            } else if (student2Score > student1Score) {
+                winnerText = `学生 ${currentStudents[1]} 获胜！`;
+                student2Card.classList.add('winner');
+                student1Card.classList.remove('winner');
+            } else {
+                winnerText = "平局！";
+            }
+            
+            questionText.textContent = `游戏结束！${winnerText} 最终分数: 学生 ${currentStudents[0]} - ${student1Score} 分, 学生 ${currentStudents[1]} - ${student2Score} 分`;
+            
+            // 禁用所有按钮
+            nextBtn.disabled = true;
+            nextRoundBtn.disabled = true;
+            
+            // 如果所有学生都参与了，重置游戏
+            if (usedStudents.length >= 26) {
+                setTimeout(() => {
+                    alert("所有学生都已完成游戏！游戏将重置。");
+                    resetGame();
+                }, 3000);
+            } else {
+                // 启用抽签按钮开始新游戏
+                lotteryBtn.disabled = false;
+            }
+        }
+        
+        // 重置游戏
+        function resetGame() {
+            usedStudents = [];
+            currentStudents = [];
+            currentQuestionIndex = 0;
+            scores = {};
+            currentPlayerIndex = 0;
+            gameActive = false;
+            roundActive = false;
+            roundNumber = 1;
+            usedQuestions.clear();
+            
+            // 重置显示
+            student1Card.innerHTML = `
+                <div class="student-number">?</div>
+                <div class="student-name">等待抽取</div>
+            `;
+            
+            student2Card.innerHTML = `
+                <div class="student-number">?</div>
+                <div class="student-name">等待抽取</div>
+            `;
+            
+            student1Card.classList.remove('winner', 'active');
+            student2Card.classList.remove('winner', 'active');
+            
+            questionText.textContent = "请先抽取两名学生开始游戏";
+            optionsContainer.innerHTML = `
+                <div class="option">等待开始...</div>
+                <div class="option">等待开始...</div>
+                <div class="option">等待开始...</div>
+                <div class="option">等待开始...</div>
+            `;
+            
+            roundInfo.textContent = "每回合每人回答一题";
+            
+            updateUsedStudentsList();
+            initializeScores();
+            
+            // 启用抽签按钮，禁用其他按钮
+            lotteryBtn.disabled = false;
+            nextBtn.disabled = true;
+            nextRoundBtn.disabled = true;
+        }
+        
+        // 事件监听
+        lotteryBtn.addEventListener('click', pickTwoStudents);
+        nextBtn.addEventListener('click', nextQuestion);
+        nextRoundBtn.addEventListener('click', nextRound);
+        resetBtn.addEventListener('click', resetGame);
+        
+        // 初始化游戏
+        initializeScores();
+        updateUsedStudentsList();
+        
+        // 添加触屏支持
+        document.addEventListener('touchstart', function() {}, {passive: true});
+        
+        // 初始提示
+        console.log("ESL数量词对决游戏已加载！");
+        console.log("游戏模式：每回合每人一题，不同题目");
+        console.log("题库大小：" + questions.length + "题");
+    </script>
+</body>
+</html>
